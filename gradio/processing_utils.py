@@ -384,9 +384,9 @@ async def async_ssrf_protected_download(url: str, cache_dir: str) -> str:
 
     parsed_url = urlparse(url)
     base_path = parsed_url.path.rstrip("/")
-    filename = (
-        client_utils.strip_invalid_filename_characters(Path(base_path).name) or "file"
-    )
+    filename = client_utils.strip_invalid_filename_characters(Path(base_path).name)
+    if not filename or filename in {".", ".."}:
+        filename = "file"
 
     full_temp_file_path = str(abspath(temp_dir / filename))
     if Path(full_temp_file_path).exists():
@@ -448,10 +448,8 @@ def save_base64_to_cache(
     guess_extension = client_utils.get_extension(base64_encoding)
     if file_name:
         file_name = client_utils.strip_invalid_filename_characters(file_name)
-    elif guess_extension:
-        file_name = f"file.{guess_extension}"
-    else:
-        file_name = "file"
+    if not file_name or file_name in {".", ".."}:
+        file_name = f"file.{guess_extension}" if guess_extension else "file"
 
     full_temp_file_path = str(abspath(temp_dir / file_name))  # type: ignore
 
